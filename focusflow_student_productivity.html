@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>FocusFlow — Student Productivity</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--line:#263650;--text:#edf3ff;--muted:#91a1ba;--accent:#8b9cff;--green:#65d6ad;--yellow:#f6c96b;--red:#ff8290}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1c2a48 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1180px;margin:auto;padding:26px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#8b9cff,#69d6b2);display:grid;place-items:center;color:#0b1220;font-weight:900;font-size:21px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.date{color:var(--muted);font-size:13px;text-align:right}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:25px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#1a2942,#152237);margin-bottom:20px}.hero h2{font-size:clamp(22px,4vw,30px);margin:0 0 5px}.hero p{margin:0;color:var(--muted)}.hero .emoji{font-size:45px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}.stat,.panel{background:rgba(18,29,48,.92);border:1px solid var(--line);border-radius:18px;padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:5px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel{margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.panel h3{margin:0;font-size:16px}.sub{color:var(--muted);font-size:12px}
+.field{width:100%;background:#0d1727;border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:11px;outline:none}.field:focus{border-color:var(--accent)}.row{display:flex;gap:8px}.row>*{min-width:0}.primary{background:var(--accent);color:#101827;padding:10px 14px;border-radius:11px;font-weight:750}.ghost{background:var(--panel2);color:var(--text);padding:9px 12px;border:1px solid var(--line);border-radius:10px}.task-form{display:grid;grid-template-columns:1fr 135px auto;gap:8px;margin-bottom:13px}.task-list{display:grid;gap:8px}.task{display:flex;align-items:center;gap:10px;padding:11px;background:#0d1727;border:1px solid #20304a;border-radius:12px}.task input{accent-color:var(--green);width:17px;height:17px}.task span{flex:1;overflow-wrap:anywhere}.task.done span{text-decoration:line-through;color:var(--muted)}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#253451;color:#c4d0e7}.delete{background:transparent;color:#9aabc4;font-size:18px;padding:2px 6px}.empty{color:var(--muted);text-align:center;padding:20px 5px;font-size:13px}
+.timer{text-align:center;padding:8px 0 4px}.time{font-size:54px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums}.timer-controls{display:flex;justify-content:center;gap:8px;margin:12px 0}.modes{display:flex;justify-content:center;gap:6px;margin-bottom:10px}.mode{background:transparent;color:var(--muted);padding:6px 10px;border-radius:9px;font-size:12px}.mode.active{background:#293957;color:var(--text)}
+.progress{height:8px;background:#25334a;border-radius:10px;overflow:hidden;margin-top:12px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .3s}
+.schedule{display:grid;gap:8px}.slot{display:grid;grid-template-columns:82px 1fr;gap:10px;padding:10px;background:#0d1727;border-radius:10px;border:1px solid #20304a}.slot time{color:var(--accent);font-size:12px}.slot span{font-size:13px}.note{min-height:105px;resize:vertical}
+.exam-form{display:grid;grid-template-columns:1fr auto;gap:8px}.exam-result{margin-top:12px;padding:12px;background:#0d1727;border-radius:11px;color:var(--muted);font-size:13px}.footer{text-align:center;color:#71819a;font-size:12px;margin-top:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{padding:20px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.app{padding:18px 13px 35px}}
+@media(max-width:460px){.task-form{grid-template-columns:1fr 1fr}.task-form button{grid-column:1/-1}.date{font-size:11px}.hero .emoji{font-size:34px}.stats{grid-template-columns:repeat(3,1fr)}.stat small{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">F</div><div><h1>FocusFlow</h1><p>Your student productivity space</p></div></div>
+ <div class="date" id="today"></div>
+</header>
+<section class="hero"><div><h2>Make today count. ✨</h2><p>Small focused steps add up. Plan your work and take it one task at a time.</p></div><div class="emoji">📚</div></section>
+<section class="stats">
+ <div class="stat"><small>Tasks completed</small><strong id="completed">0</strong></div>
+ <div class="stat"><small>Tasks remaining</small><strong id="remaining">0</strong></div>
+ <div class="stat"><small>Daily progress</small><strong id="percent">0%</strong></div>
+</section>
+<main class="layout">
+ <div>
+  <section class="panel">
+   <div class="panel-head"><div><h3>My tasks</h3><div class="sub">Add what you want to finish today</div></div><span class="tag" id="taskCount">0 tasks</span></div>
+   <form class="task-form" id="taskForm"><input class="field" id="taskInput" placeholder="e.g. Revise physics chapter 2" maxlength="90" required><select class="field" id="priority"><option value="Normal">Normal</option><option value="Important">Important</option><option value="Urgent">Urgent</option></select><button class="primary">Add task</button></form>
+   <div class="task-list" id="taskList"></div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h3>Study timetable</h3><div class="sub">A simple plan for your study sessions</div></div><button class="ghost" id="addSlot">＋ Add</button></div>
+   <div class="schedule" id="schedule"></div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h3>Quick notes</h3><div class="sub">Your notes save automatically on this device</div></div><span class="tag">Personal</span></div>
+   <textarea class="field note" id="notes" placeholder="Write reminders, ideas or things to remember..."></textarea>
+  </section>
+ </div>
+ <div>
+  <section class="panel">
+   <div class="panel-head"><div><h3>Focus timer</h3><div class="sub">Try a focused study session</div></div><span class="tag">Pomodoro</span></div>
+   <div class="timer">
+    <div class="modes"><button class="mode active" data-min="25">Focus 25m</button><button class="mode" data-min="5">Short break</button><button class="mode" data-min="15">Long break</button></div>
+    <div class="time" id="clock">25:00</div>
+    <div class="timer-controls"><button class="primary" id="start">Start</button><button class="ghost" id="reset">Reset</button></div>
+    <div class="progress"><div class="bar" id="timerBar"></div></div>
+    <div class="sub" id="timerLabel" style="margin-top:9px">Ready when you are</div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h3>Exam countdown</h3><div class="sub">Keep your next exam in sight</div></div><span class="tag">Reminder</span></div>
+   <form class="exam-form" id="examForm"><input class="field" id="examName" placeholder="Exam name" maxlength="45" required><input class="field" id="examDate" type="date" required><button class="primary" style="grid-column:1/-1">Save exam</button></form>
+   <div class="exam-result" id="examResult">Add an exam date to see your countdown.</div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h3>Study tip</h3><div class="sub">A little reminder</div></div>💡</div>
+   <p style="margin:0;color:#c4d0e7;font-size:14px">Start with just 10 minutes. Beginning is often the hardest part. Put your phone aside, choose one small task and give it your attention.</p>
+  </section>
+ </div>
+</main>
+<div class="footer">FocusFlow • Your progress is saved in this browser using local storage.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const store=(key,val)=>localStorage.setItem('focusflow_'+key,JSON.stringify(val));
+const load=(key,fallback)=>{try{const v=localStorage.getItem('focusflow_'+key);return v?JSON.parse(v):fallback}catch{return fallback}};
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+let tasks=load('tasks',[]);
+function renderTasks(){
+ $('taskList').innerHTML='';
+ if(!tasks.length)$('taskList').innerHTML='<div class="empty">No tasks yet. Add your first task above.</div>';
+ tasks.forEach((t,i)=>{const item=document.createElement('div');item.className='task'+(t.done?' done':'');
+ const check=document.createElement('input');check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label','Mark task complete');check.onchange=()=>{tasks[i].done=check.checked;saveTasks()};
+ const label=document.createElement('span');label.textContent=t.text;
+ const tag=document.createElement('small');tag.className='tag';tag.textContent=t.priority;
+ const del=document.createElement('button');del.className='delete';del.textContent='×';del.title='Delete task';del.onclick=()=>{tasks.splice(i,1);saveTasks()};
+ item.append(check,label,tag,del);$('taskList').append(item)});
+ const done=tasks.filter(t=>t.done).length,total=tasks.length;
+ $('completed').textContent=done;$('remaining').textContent=total-done;$('percent').textContent=(total?Math.round(done/total*100):0)+'%';$('taskCount').textContent=total+' task'+(total===1?'':'s');
+}
+function saveTasks(){store('tasks',tasks);renderTasks()}
+$('taskForm').onsubmit=e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;tasks.push({text,priority:$('priority').value,done:false});$('taskInput').value='';saveTasks()};
+renderTasks();
+let slots=load('slots',[{time:'07:00 AM',text:'Review yesterday’s notes'},{time:'04:00 PM',text:'Homework and assignments'},{time:'07:00 PM',text:'Focused revision'}]);
+function renderSlots(){$('schedule').innerHTML='';slots.forEach((s,i)=>{const el=document.createElement('div');el.className='slot';const time=document.createElement('time');time.textContent=s.time;const text=document.createElement('span');text.textContent=s.text;const del=document.createElement('button');del.className='delete';del.textContent='×';del.title='Remove session';del.onclick=()=>{slots.splice(i,1);store('slots',slots);renderSlots()};el.append(time,text,del);$('schedule').append(el)});if(!slots.length)$('schedule').innerHTML='<div class="empty">No sessions planned. Add one when ready.</div>'}
+$('addSlot').onclick=()=>{const time=prompt('Study time (e.g. 05:30 PM):');if(time===null||!time.trim())return;const text=prompt('What will you study?');if(text===null||!text.trim())return;slots.push({time:time.trim(),text:text.trim()});store('slots',slots);renderSlots()};
+renderSlots();
+$('notes').value=load('notes','');$('notes').addEventListener('input',()=>store('notes',$('notes').value));
+let exam=load('exam',null);
+function showExam(){if(!exam){$('examResult').textContent='Add an exam date to see your countdown.';return}const diff=Math.ceil((new Date(exam.date+'T00:00:00')-new Date(new Date().toDateString()))/86400000);$('examResult').textContent=exam.name+' — '+(diff>1?diff+' days left':diff===1?'Tomorrow':diff===0?'Today':Math.abs(diff)+' days ago')+'.';}
+$('examForm').onsubmit=e=>{e.preventDefault();exam={name:$('examName').value.trim(),date:$('examDate').value};store('exam',exam);showExam()};
+if(exam){$('examName').value=exam.name;$('examDate').value=exam.date}showExam();
+let duration=25*60,left=duration,interval=null;
+function drawTimer(){$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('timerBar').style.width=((duration-left)/duration*100)+'%'}
+function stopTimer(){if(interval){clearInterval(interval);interval=null}$('start').textContent='Start'}
+document.querySelectorAll('.mode').forEach(btn=>btn.onclick=()=>{stopTimer();document.querySelectorAll('.mode').forEach(b=>b.classList.remove('active'));btn.classList.add('active');duration=Number(btn.dataset.min)*60;left=duration;$('timerLabel').textContent='Ready when you are';drawTimer()});
+$('start').onclick=()=>{if(interval){stopTimer();return}$('start').textContent='Pause';$('timerLabel').textContent='You’re doing great — stay focused';interval=setInterval(()=>{left--;drawTimer();if(left<=0){stopTimer();$('timerLabel').textContent='Session complete! Take a short break.';if('Notification'in window&&Notification.permission==='granted')new Notification('FocusFlow',{body:'Your timer is complete.'});} },1000)};
+$('reset').onclick=()=>{stopTimer();left=duration;$('timerLabel').textContent='Timer reset';drawTimer()};
+drawTimer();
+</script>
+</body>
+</html>
